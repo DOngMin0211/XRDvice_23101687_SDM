@@ -11,6 +11,12 @@ public class DoorCtrl : MonoBehaviour
     [Header("문 이동 설정")]
     public float moveSpeed = 4f;
 
+
+    [Header("활성화 코드")]
+    public GeneratorRepair generator;
+    public HeatControlSystem heatControlSystem;
+
+
     private bool isOpen = false;
     private bool isMoving = false;
 
@@ -21,6 +27,8 @@ public class DoorCtrl : MonoBehaviour
             return;
 
         StartCoroutine(SlideDoorsCoroutine());
+        generator.StartGenerator();
+        heatControlSystem.StartHeatSystem();
     }
 
     private IEnumerator SlideDoorsCoroutine()

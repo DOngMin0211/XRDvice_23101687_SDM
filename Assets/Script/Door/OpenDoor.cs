@@ -8,6 +8,7 @@ public class OpenDoor : MonoBehaviour
 {
     public DoorCtrl doorCtrl;
 
+
     private XRSimpleInteractable interactable;
 
     private void Awake()
@@ -38,4 +39,6 @@ public class OpenDoor : MonoBehaviour
             Debug.LogError("DoorCtrl이 연결되지 않았습니다.");
         }
     }
+
+
 }
