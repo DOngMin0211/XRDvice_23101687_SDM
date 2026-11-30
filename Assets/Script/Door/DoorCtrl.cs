@@ -14,7 +14,7 @@ public class DoorCtrl : MonoBehaviour
 
     [Header("활성화 코드")]
     public GeneratorRepair generator;
-    public HeatControlSystem heatControlSystem;
+    public HeatCtrlSystem heatControlSystem;
 
 
     private bool isOpen = false;
