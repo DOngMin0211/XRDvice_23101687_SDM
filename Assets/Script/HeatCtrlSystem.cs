@@ -1,183 +1,144 @@
 
-using System.Collections;
 using UnityEngine;
 using TMPro;
 
 public class HeatCtrlSystem : MonoBehaviour
 {
     [Header("열기 설정")]
-    public float heat = 100f;
+    public float heat = 150f;
     public float minHeat = 70f;
     public float maxHeat = 300f;
     public float gameOverHeat = 270f;
 
     [Header("열기 증가 설정")]
-    public float heatIncrease = 20f;
+    public float increaseAmount = 20f;
     public float increaseInterval = 2f;
     public float startDelay = 3f;
 
-    [Header("버튼 냉각 설정")]
+    [Header("냉각 설정")]
     public float coolingSpeed = 30f;
 
-    [Header("3D TMP 텍스트")]
-    public TextMeshPro heatText;
-    public TextMeshPro heatText2;
+    [Header("3D 텍스트 설정")]
+    public TextMeshPro heatTMP1;
+    public TextMeshPro heatTMP2;
     public TextMeshPro overTMP;
 
-    private bool isStarting = false;
-    private bool isRunning = false;
-    private bool isGameOver = false;
-    private bool isClear = false;
+    private float heatTimer = 0f;
+    private float startTimer = 0f;
+
+    private bool isHeatActive = false;
     private bool isCooling = false;
+    private bool isGameOver = false;
 
-    private float increaseTimer = 0f;
-    private Coroutine startCoroutine;
-
-    void Start()
+    private void Start()
     {
         heat = Mathf.Clamp(heat, minHeat, maxHeat);
 
         if (overTMP != null)
             overTMP.text = "";
 
-        UpdateUI();
+        UpdateHeatUI();
     }
 
-    // 문이 열릴 때 호출
+    // 문 열기 등 게임 시작 이벤트에서 호출
     public void StartHeatSystem()
     {
-        Debug.Log("StartHeatSystem 호출됨");
-
-        if (isStarting || isRunning || isClear)
+        if (isHeatActive || isGameOver)
             return;
 
-        startCoroutine = StartCoroutine(StartAfterDelay());
+        startTimer = 0f;
+        heatTimer = 0f;
+        isHeatActive = true;
+
+        Debug.Log("냉각기 온도 시스템 시작");
     }
 
-    // 대기 시간 후 열기 시스템 시작
-    IEnumerator StartAfterDelay()
+    // XR 버튼을 누르는 동안 호출할 함수
+    public void StartCooling()
     {
-        isStarting = true;
-
-        Debug.Log("열기 시스템 시작 대기 중");
-
-        yield return new WaitForSeconds(startDelay);
-
-        if (isClear)
-            yield break;
-
-        isStarting = false;
-        isRunning = true;
-        increaseTimer = 0f;
-
-        Debug.Log("열기 시스템 시작 완료");
-    }
-
-    void Update()
-    {
-        if (isRunning && !isClear)
-        {
-            if (isCooling)
-            {
-                // 버튼을 누르고 있는 동안 초당 30씩 감소
-                heat -= coolingSpeed * Time.deltaTime;
-                heat = Mathf.Max(heat, minHeat);
-            }
-            else
-            {
-                // 버튼을 놓았을 때만 열기 증가
-                increaseTimer += Time.deltaTime;
-
-                if (increaseTimer >= increaseInterval)
-                {
-                    increaseTimer -= increaseInterval;
-
-                    heat += heatIncrease;
-                    heat = Mathf.Min(heat, maxHeat);
-                }
-            }
-        }
-
-        // 매 프레임 TMP 텍스트 갱신
-        UpdateUI();
-    }
-
-    // 버튼을 누르기 시작했을 때
-    public void CoolingButtonPressed()
-    {
-        Debug.Log("버튼 눌림!");
-
-        if (!isRunning || isClear)
-        {
-            Debug.Log("냉각 실패: isRunning=" + isRunning);
+        if (isGameOver)
             return;
-        }
 
         isCooling = true;
-        Debug.Log("냉각 상태: " + isCooling);
+        Debug.Log("냉각 시작");
     }
 
-    public void CoolingButtonReleased()
+    // XR 버튼에서 손을 떼면 호출할 함수
+    public void StopCooling()
     {
         isCooling = false;
-        Debug.Log("버튼 놓음! 냉각 상태: " + isCooling);
+        Debug.Log("냉각 중지");
     }
 
-    // TMP 텍스트 갱신
-    void UpdateUI()
+    private void Update()
     {
-        // 온도가 300 이상이면 OVER! 표시
-        if (heat >= 300f)
-        {
-            if (heatText != null)
-                heatText.gameObject.SetActive(false);
+        if (!isHeatActive || isGameOver)
+            return;
 
-            if (overTMP != null)
-            {
-                overTMP.gameObject.SetActive(true);
-                overTMP.text = "OVER!";
-                overTMP.color = Color.red;
-            }
+        // 시작 지연
+        if (startTimer < startDelay)
+        {
+            startTimer += Time.deltaTime;
+
+            if (startTimer < startDelay)
+                return;
         }
-        else
+
+        // 냉각 버튼을 누르고 있는 동안
+        if (isCooling)
         {
-            // 온도가 300 미만이면 온도 표시
-            string value = Mathf.RoundToInt(heat) + "%";
+            heat -= coolingSpeed * Time.deltaTime;
+            heat = Mathf.Clamp(heat, minHeat, maxHeat);
 
-            if (heatText != null)
-            {
-                heatText.gameObject.SetActive(true);
-                heatText.text = value;
-            }
+            UpdateHeatUI();
+            return;
+        }
 
-            if (heatText2 != null)
-            {
-                heatText2.gameObject.SetActive(true);
-                heatText2.text = value;
-            }
+        // 냉각 중이 아닐 때 온도 증가
+        heatTimer += Time.deltaTime;
 
-            if (overTMP != null)
-            {
-                overTMP.text = "";
-                overTMP.gameObject.SetActive(false);
-            }
+        if (heatTimer >= increaseInterval)
+        {
+            heatTimer -= increaseInterval;
+
+            heat += increaseAmount;
+            heat = Mathf.Clamp(heat, minHeat, maxHeat);
+
+            UpdateHeatUI();
+        }
+
+        if (heat >= gameOverHeat)
+        {
+            ShowOver();
         }
     }
 
-    // 열기 시스템 종료
-    public void ClearHeatSystem()
+    private void ShowOver()
     {
-        isClear = true;
-        isRunning = false;
-        isStarting = false;
+        if (isGameOver)
+            return;
+
+        isGameOver = true;
+        isHeatActive = false;
         isCooling = false;
 
-        if (startCoroutine != null)
+        if (overTMP != null)
         {
-            StopCoroutine(startCoroutine);
-            startCoroutine = null;
+            overTMP.text = "OVER!";
+            overTMP.color = Color.red;
         }
 
-        Debug.Log("Clear 완료! 열기 시스템 종료.");
+        Debug.Log("냉각기 과열! OVER!");
+    }
+
+    private void UpdateHeatUI()
+    {
+        string heatText = heat.ToString("F0");
+
+        if (heatTMP1 != null)
+            heatTMP1.text = heatText;
+
+        if (heatTMP2 != null)
+            heatTMP2.text = heatText;
     }
 }

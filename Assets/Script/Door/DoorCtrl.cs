@@ -14,7 +14,7 @@ public class DoorCtrl : MonoBehaviour
 
     [Header("활성화 코드")]
     public GeneratorRepair generator;
-    public HeatCtrlSystem heatControlSystem;
+    public HeatCtrlSystem HeatCtrlSystem;
 
 
     private bool isOpen = false;
@@ -28,7 +28,7 @@ public class DoorCtrl : MonoBehaviour
 
         StartCoroutine(SlideDoorsCoroutine());
         generator.StartGenerator();
-        heatControlSystem.StartHeatSystem();
+        HeatCtrlSystem.StartHeatSystem();
     }
 
     private IEnumerator SlideDoorsCoroutine()

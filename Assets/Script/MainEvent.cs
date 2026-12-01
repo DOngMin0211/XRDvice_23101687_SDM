@@ -20,17 +20,22 @@ public class GeneratorRepair : MonoBehaviour
     [Header("시작 설정")]
     public float startDelay = 3f;
 
+    [Header("드릴 수리 설정")]
+    public float repairAmount = 10f;
+
     [Header("3D 텍스트 설정")]
     public TextMeshPro powerTMP1;
     public TextMeshPro powerTMP2;
     public TextMeshPro overTMP;
 
-
-    // 게임 오버 확인 여부
     private float decreaseTimer = 0f;
+
     private bool isGeneratorActive = false;
     private bool isStarting = false;
     private bool isGameOver = false;
+
+    public bool IsGeneratorActive => isGeneratorActive;
+    public bool IsGameOver => isGameOver;
 
     private void Start()
     {
@@ -38,14 +43,12 @@ public class GeneratorRepair : MonoBehaviour
             generatorPower, minPower, maxPower);
 
         if (overTMP != null)
-        {
             overTMP.text = "";
-        }
 
         UpdatePowerUI();
     }
 
-    // 문 열기 버튼을 눌렀을 때 호출
+    // 문 열기 버튼에서 호출
     public void StartGenerator()
     {
         if (isGeneratorActive || isStarting || isGameOver)
@@ -61,10 +64,15 @@ public class GeneratorRepair : MonoBehaviour
         yield return new WaitForSeconds(startDelay);
 
         if (isGameOver)
+        {
+            isStarting = false;
             yield break;
+        }
 
         isGeneratorActive = true;
         isStarting = false;
+
+        Debug.Log("발전기 작동 시작!");
     }
 
     private void Update()
@@ -86,22 +94,22 @@ public class GeneratorRepair : MonoBehaviour
             UpdatePowerUI();
 
             if (generatorPower <= minPower)
-            {
                 ShowOver();
-            }
         }
     }
 
-    // 나중에 드릴 코드에서 호출할 수리 함수
+    // 드릴 수리 코드에서 호출
     public void RepairGenerator(float amount)
     {
         if (!isGeneratorActive || isGameOver)
             return;
 
-        generatorPower += amount;
+        if (amount <= 0f)
+            return;
 
         generatorPower = Mathf.Clamp(
-            generatorPower, minPower, maxPower);
+            generatorPower + amount,
+            minPower, maxPower);
 
         UpdatePowerUI();
     }
