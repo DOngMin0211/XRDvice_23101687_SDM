@@ -17,6 +17,7 @@ public class HeatCtrlSystem : MonoBehaviour
 
     [Header("냉각 설정")]
     public float coolingSpeed = 30f;
+    public float minHeatHoldTime = 5f;
 
     [Header("3D 텍스트 설정")]
     public TextMeshPro heatTMP1;
@@ -25,9 +26,11 @@ public class HeatCtrlSystem : MonoBehaviour
 
     private float heatTimer = 0f;
     private float startTimer = 0f;
+    private float minHeatTimer = 0f;
 
     private bool isHeatActive = false;
     private bool isCooling = false;
+    private bool isMinHeatHolding = false;
     private bool isGameOver = false;
 
     private void Start()
@@ -48,22 +51,23 @@ public class HeatCtrlSystem : MonoBehaviour
 
         startTimer = 0f;
         heatTimer = 0f;
+        minHeatTimer = 0f;
         isHeatActive = true;
 
         Debug.Log("냉각기 온도 시스템 시작");
     }
 
-    // XR 버튼을 누르는 동안 호출할 함수
+    // XR 버튼을 누르는 동안 호출
     public void StartCooling()
     {
-        if (isGameOver)
+        if (isGameOver || isMinHeatHolding)
             return;
 
         isCooling = true;
         Debug.Log("냉각 시작");
     }
 
-    // XR 버튼에서 손을 떼면 호출할 함수
+    // XR 버튼에서 손을 떼면 호출
     public void StopCooling()
     {
         isCooling = false;
@@ -84,11 +88,38 @@ public class HeatCtrlSystem : MonoBehaviour
                 return;
         }
 
-        // 냉각 버튼을 누르고 있는 동안
+        // 최저 온도 도달 후 5초 유지
+        if (isMinHeatHolding)
+        {
+            minHeatTimer += Time.deltaTime;
+
+            if (minHeatTimer >= minHeatHoldTime)
+            {
+                isMinHeatHolding = false;
+                isCooling = false;
+                heatTimer = 0f;
+
+                Debug.Log("최저 온도 유지 완료. 온도 증가 재개");
+            }
+
+            return;
+        }
+
+        // 냉각 버튼을 누르는 동안 온도 감소
         if (isCooling)
         {
             heat -= coolingSpeed * Time.deltaTime;
             heat = Mathf.Clamp(heat, minHeat, maxHeat);
+
+            if (heat <= minHeat)
+            {
+                heat = minHeat;
+                isCooling = false;
+                isMinHeatHolding = true;
+                minHeatTimer = 0f;
+
+                Debug.Log("최저 온도 도달! 5초 유지 시작");
+            }
 
             UpdateHeatUI();
             return;
@@ -121,6 +152,7 @@ public class HeatCtrlSystem : MonoBehaviour
         isGameOver = true;
         isHeatActive = false;
         isCooling = false;
+        isMinHeatHolding = false;
 
         if (overTMP != null)
         {

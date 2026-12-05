@@ -23,16 +23,21 @@ public class GeneratorRepair : MonoBehaviour
     [Header("드릴 수리 설정")]
     public float repairAmount = 10f;
 
+    [Header("최대 전력 유지 설정")]
+    public float maxPowerHoldTime = 5f;
+
     [Header("3D 텍스트 설정")]
     public TextMeshPro powerTMP1;
     public TextMeshPro powerTMP2;
     public TextMeshPro overTMP;
 
     private float decreaseTimer = 0f;
+    private float maxPowerTimer = 0f;
 
     private bool isGeneratorActive = false;
     private bool isStarting = false;
     private bool isGameOver = false;
+    private bool isMaxPowerHolding = false;
 
     public bool IsGeneratorActive => isGeneratorActive;
     public bool IsGameOver => isGameOver;
@@ -80,6 +85,24 @@ public class GeneratorRepair : MonoBehaviour
         if (!isGeneratorActive || isGameOver)
             return;
 
+        // 전력이 100%라면 5초 동안 유지
+        if (isMaxPowerHolding)
+        {
+            maxPowerTimer += Time.deltaTime;
+
+            if (maxPowerTimer >= maxPowerHoldTime)
+            {
+                isMaxPowerHolding = false;
+                maxPowerTimer = 0f;
+                decreaseTimer = 0f;
+
+                Debug.Log("최대 전력 유지 완료! 전력 감소 재개");
+            }
+
+            return;
+        }
+
+        // 전력 감소
         decreaseTimer += Time.deltaTime;
 
         if (decreaseTimer >= decreaseInterval)
@@ -94,7 +117,9 @@ public class GeneratorRepair : MonoBehaviour
             UpdatePowerUI();
 
             if (generatorPower <= minPower)
+            {
                 ShowOver();
+            }
         }
     }
 
@@ -111,6 +136,17 @@ public class GeneratorRepair : MonoBehaviour
             generatorPower + amount,
             minPower, maxPower);
 
+        // 100%에 도달하면 5초 유지 시작
+        if (generatorPower >= maxPower && !isMaxPowerHolding)
+        {
+            generatorPower = maxPower;
+            isMaxPowerHolding = true;
+            maxPowerTimer = 0f;
+            decreaseTimer = 0f;
+
+            Debug.Log("발전기 전력 100%! 5초 유지 시작");
+        }
+
         UpdatePowerUI();
     }
 
@@ -121,6 +157,7 @@ public class GeneratorRepair : MonoBehaviour
 
         isGameOver = true;
         isGeneratorActive = false;
+        isMaxPowerHolding = false;
 
         if (overTMP != null)
         {
