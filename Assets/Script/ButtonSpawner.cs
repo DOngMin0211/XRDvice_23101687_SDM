@@ -14,8 +14,10 @@ public class ButtonSpawner : MonoBehaviour
     [Header("생성 대기 시간")]
     public float spawnCooldown = 5f;
 
-    private XRBaseInteractable buttonInteractable;
+    [Header("문 닫기")]
+    public DoorCtrl doorCtrl;
 
+    private XRBaseInteractable buttonInteractable;
     private float nextSpawnTime = 0f;
 
     private void Awake()
@@ -34,6 +36,16 @@ public class ButtonSpawner : MonoBehaviour
 
     private void OnButtonPressed(SelectEnterEventArgs args)
     {
+        // 문 닫기
+        if (doorCtrl != null)
+        {
+            doorCtrl.CloseDoor();
+        }
+        else
+        {
+            Debug.LogWarning("Door Ctrl이 연결되지 않았습니다.", this);
+        }
+
         // 재생성 대기시간 확인
         if (Time.time < nextSpawnTime)
         {

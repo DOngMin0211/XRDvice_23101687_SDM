@@ -950,7 +950,7 @@ MonoBehaviour:
   analysisText: {fileID: 1677080607}
   analysisBar: {fileID: 812760365}
   statusText: {fileID: 696952890}
-  fullBarWidth: 1
+  fullBarWidth: 0.8
   increasePerSecond: 2
   maxAmount: 100
   clearDelay: 2
@@ -2701,12 +2701,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 665963367}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.961, y: 3.71, z: -4.588}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -7.311, y: 1.7846401, z: -7.01509}
   m_LocalScale: {x: 0.5, y: 4, z: 0.5}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
+  m_Children:
+  - {fileID: 1160108214}
+  m_Father: {fileID: 910850983}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &696952888
 GameObject:
@@ -3416,6 +3417,7 @@ Transform:
   - {fileID: 558297532}
   - {fileID: 488332687}
   - {fileID: 1694551978}
+  - {fileID: 665963371}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &911890556
@@ -4417,7 +4419,7 @@ GameObject:
   - component: {fileID: 1160108212}
   - component: {fileID: 1160108211}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Desk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4509,12 +4511,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1160108210}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.919, y: 0.347, z: -4.472}
-  m_LocalScale: {x: 1, y: 0.7, z: 0.75}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.08399987, y: -0.84075, z: 0.2319994}
+  m_LocalScale: {x: 2, y: 0.175, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 665963371}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1166808240
 GameObject:
@@ -4737,10 +4739,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b2c261e245152e4da6decd990fb545c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BatteryStatusUI
+  batterySocket: {fileID: 74701627}
   uiRoot: {fileID: 1283443654}
   batteryText: {fileID: 68258017}
   batteryBar: {fileID: 1004939577}
-  fullBarWidth: 1
+  scriptsToDisable:
+  - {fileID: 844403547}
+  - {fileID: 1489031558}
+  - {fileID: 176702757}
+  - {fileID: 0}
 --- !u!1001 &1292140308
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5419,6 +5426,7 @@ MonoBehaviour:
   batteryPrefab: {fileID: 6938599548914683931, guid: 5cfc5760dac0cf8469ef2081af033d41, type: 3}
   spawnPosition: {x: -1.95, y: 1, z: -4.6}
   spawnCooldown: 5
+  doorCtrl: {fileID: 2041353050}
 --- !u!114 &1374221983 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8612510471040122607, guid: 18b5737c935dc0e40a614e73d9d9fe11, type: 3}
@@ -5736,7 +5744,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8157060bd20d7cf46869fd784734c6bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeatCtrlSystem
-  heat: 100
+  heat: 80
   minHeat: 70
   maxHeat: 300
   gameOverHeat: 270
@@ -6527,7 +6535,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -1.3957248, w: 0}
+  m_margin: {x: 0, y: 0, z: -0.34533072, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0
@@ -7531,7 +7539,8 @@ Transform:
   m_LocalPosition: {x: 0.83779, y: 2.35649, z: 6.49286}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2114918211}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1928332797
@@ -7567,7 +7576,11 @@ MonoBehaviour:
   - {fileID: 74701625}
   - {fileID: 844403547}
   - {fileID: 1489031558}
-  - {fileID: 0}
+  objectToActivate: {fileID: 1424764001}
+  leftDoor: {fileID: 331956178}
+  rightDoor: {fileID: 331956177}
+  doorMoveSpeed: 3
+  doorOpenDistance: 0.6
 --- !u!1 &1967566711
 GameObject:
   m_ObjectHideFlags: 0
@@ -8323,6 +8336,112 @@ RectTransform:
   m_AnchoredPosition: {x: -0.061, y: -0.16249967}
   m_SizeDelta: {x: 20, y: 5}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &2114918210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2114918211}
+  - component: {fileID: 2114918213}
+  m_Layer: 0
+  m_Name: CloseDoor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2114918211
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114918210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1928332796}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2114918213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2114918210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a35f6cfbfba9b548aaa00d52cfe8a50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable
+  m_InteractionManager: {fileID: 0}
+  m_Colliders: []
+  m_InteractionLayers:
+    m_Bits: 1
+  m_DistanceCalculationMode: 1
+  m_SelectMode: 0
+  m_FocusMode: 1
+  m_CustomReticle: {fileID: 0}
+  m_AllowGazeInteraction: 0
+  m_AllowGazeSelect: 0
+  m_OverrideGazeTimeToSelect: 0
+  m_GazeTimeToSelect: 0.5
+  m_OverrideTimeToAutoDeselectGaze: 0
+  m_TimeToAutoDeselectGaze: 3
+  m_AllowGazeAssistance: 0
+  m_FirstHoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastHoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstSelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastSelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstFocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastFocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Activated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Deactivated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_StartingHoverFilters: []
+  m_StartingSelectFilters: []
+  m_StartingInteractionStrengthFilters: []
+  m_AutoFindParentInteractableInHierarchy: 0
+  m_ParentInteractableObject: {fileID: 0}
 --- !u!1001 &159971125053212615
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8586,7 +8705,6 @@ SceneRoots:
   - {fileID: 1781612376}
   - {fileID: 1159860987}
   - {fileID: 1517976988}
-  - {fileID: 665963371}
   - {fileID: 202572648}
   - {fileID: 1206431008}
   - {fileID: 514440500}
@@ -8598,4 +8716,3 @@ SceneRoots:
   - {fileID: 913298364}
   - {fileID: 1887907839}
   - {fileID: 2005758240}
-  - {fileID: 1160108214}
