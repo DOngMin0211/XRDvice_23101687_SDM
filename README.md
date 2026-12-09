@@ -85,7 +85,7 @@ UI (배터리 소모율, 디스크 분석율)
 상태 여부에 따른 파티클 시스템 작용 (고장 파티클, 위험도에 따른 조명 색상 변경)
 
 
-플레이 영상 링크 : [구글 드라이브]
+플레이 영상 링크 : https://drive.google.com/file/d/1dJGSRZY5BuHss96ey0SWLLW6Jjy8KItM/view?usp=sharing
 
 
 실패 [발전기 20%, 열기 270%] 
