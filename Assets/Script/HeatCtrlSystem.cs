@@ -24,6 +24,14 @@ public class HeatCtrlSystem : MonoBehaviour
     public TextMeshPro heatTMP2;
     public TextMeshPro overTMP;
 
+    [Header("열기 시스템 시작 사운드")]
+    public AudioClip heatStartSound;
+
+    [Range(0f, 1f)]
+    public float soundVolume = 1f;
+
+    private AudioSource audioSource;
+
     private float heatTimer = 0f;
     private float startTimer = 0f;
     private float minHeatTimer = 0f;
@@ -38,12 +46,24 @@ public class HeatCtrlSystem : MonoBehaviour
         heat = Mathf.Clamp(heat, minHeat, maxHeat);
 
         if (overTMP != null)
+        {
             overTMP.text = "";
+            overTMP.gameObject.SetActive(false);
+        }
+
+        // AudioSource 가져오기 또는 자동 추가
+        audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
+
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 1f;
 
         UpdateHeatUI();
     }
 
-    // 문 열기 등 게임 시작 이벤트에서 호출
+    // 열기 시스템 시작
     public void StartHeatSystem()
     {
         if (isHeatActive || isGameOver)
@@ -53,6 +73,29 @@ public class HeatCtrlSystem : MonoBehaviour
         heatTimer = 0f;
         minHeatTimer = 0f;
         isHeatActive = true;
+
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+
+            if (audioSource == null)
+                audioSource = gameObject.AddComponent<AudioSource>();
+
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 1f;
+        }
+
+        if (heatStartSound != null)
+        {
+            audioSource.PlayOneShot(heatStartSound, soundVolume);
+            Debug.Log("열기 시스템 시작 사운드 재생");
+        }
+        else
+        {
+            Debug.LogWarning(
+                "HeatCtrlSystem의 시작 사운드가 지정되지 않았습니다."
+            );
+        }
 
         Debug.Log("냉각기 온도 시스템 시작");
     }
@@ -88,7 +131,7 @@ public class HeatCtrlSystem : MonoBehaviour
                 return;
         }
 
-        // 최저 온도 도달 후 5초 유지
+        // 최저 온도 도달 후 일정 시간 유지
         if (isMinHeatHolding)
         {
             minHeatTimer += Time.deltaTime;
@@ -154,8 +197,14 @@ public class HeatCtrlSystem : MonoBehaviour
         isCooling = false;
         isMinHeatHolding = false;
 
+        // heatTMP1만 숨기고 heatTMP2는 유지
+        if (heatTMP1 != null)
+            heatTMP1.gameObject.SetActive(false);
+
+        // OVER! 표시
         if (overTMP != null)
         {
+            overTMP.gameObject.SetActive(true);
             overTMP.text = "OVER!";
             overTMP.color = Color.red;
         }
@@ -163,8 +212,17 @@ public class HeatCtrlSystem : MonoBehaviour
         Debug.Log("냉각기 과열! OVER!");
     }
 
+    // 게임 오버 여부 반환
+    public bool IsGameOver()
+    {
+        return isGameOver;
+    }
+
     private void UpdateHeatUI()
     {
+        if (isGameOver)
+            return;
+
         string heatText = heat.ToString("F0");
 
         if (heatTMP1 != null)

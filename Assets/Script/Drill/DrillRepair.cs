@@ -22,7 +22,7 @@ public class GeneratorRepairZone : MonoBehaviour
             return;
 
         if (!generator.IsGeneratorActive ||
-            generator.IsGameOver)
+            generator.IsGameOver())
             return;
 
         // 접촉 중인 시간에 비례하여 전력 회복

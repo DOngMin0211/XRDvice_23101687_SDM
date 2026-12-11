@@ -1,6 +1,7 @@
 
 using UnityEngine;
 
+[RequireComponent(typeof(AudioSource))]
 public class DiskTag : MonoBehaviour
 {
     [Header("인식할 디스크 프리팹")]
@@ -12,7 +13,22 @@ public class DiskTag : MonoBehaviour
     [Header("분석 UI")]
     public AnalysisUI analysisUI;
 
+    [Header("디스크 인식 사운드")]
+    public AudioClip diskSound;
+
+    [Range(0f, 5f)]
+    public float soundVolume = 5f;
+
+    private AudioSource audioSource;
     private bool isActivated = false;
+
+    private void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
+        audioSource.spatialBlend = 1f;
+    }
 
     private void Start()
     {
@@ -43,7 +59,18 @@ public class DiskTag : MonoBehaviour
 
         isActivated = true;
 
-        // 분석 시작 요청
+        // 디스크 인식 사운드 재생
+        if (diskSound != null)
+        {
+            audioSource.PlayOneShot(diskSound, soundVolume);
+            Debug.Log("디스크 인식 사운드 재생");
+        }
+        else
+        {
+            Debug.LogWarning("디스크 인식 사운드가 지정되지 않았습니다.");
+        }
+
+        // 분석 시작
         if (analysisUI != null)
         {
             analysisUI.StartAnalysis();
@@ -54,9 +81,12 @@ public class DiskTag : MonoBehaviour
         }
 
         // 기존 디스크 파괴 기능 유지
-        Destroy(hitObject.transform.root == transform.root
-            ? hitObject
-            : hitObject.transform.root.gameObject);
+        Transform hitRoot = hitObject.transform.root;
+
+        if (hitRoot == transform.root)
+            Destroy(hitObject);
+        else
+            Destroy(hitRoot.gameObject);
 
         // 기존 스크립트 활성화 기능 유지
         if (script != null)

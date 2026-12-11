@@ -1,6 +1,7 @@
 
 using UnityEngine;
 
+[RequireComponent(typeof(AudioSource))]
 public class BatterySocket : MonoBehaviour
 {
     [Header("인식할 배터리 프리팹")]
@@ -16,7 +17,23 @@ public class BatterySocket : MonoBehaviour
     [Header("활성화할 배터리 UI")]
     public BatteryStatusUI batteryUI;
 
+    [Header("배터리 삽입 오디오 클립")]
+    public AudioClip insertAudioClip;
+
+    [Range(0f, 1f)]
+    public float soundVolume = 1f;
+
+    private AudioSource audioSource;
     private bool isInserted = false;
+    private Transform insertedBattery;
+
+    private void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+
+        audioSource.playOnAwake = false;
+        audioSource.loop = false;
+    }
 
     private void Start()
     {
@@ -66,6 +83,20 @@ public class BatterySocket : MonoBehaviour
         Debug.Log("배터리 인식 성공: " + batteryTransform.name);
 
         isInserted = true;
+        insertedBattery = batteryTransform;
+
+        // 배터리를 꽂을 때마다 삽입 사운드 재생
+        if (insertAudioClip != null)
+        {
+            audioSource.PlayOneShot(insertAudioClip, soundVolume);
+            Debug.Log("배터리 삽입 사운드 재생");
+        }
+        else
+        {
+            Debug.LogWarning(
+                "배터리 삽입 오디오 클립이 지정되지 않았습니다.", this
+            );
+        }
 
         Rigidbody batteryRb =
             batteryTransform.GetComponent<Rigidbody>();
@@ -87,20 +118,41 @@ public class BatterySocket : MonoBehaviour
 
         batteryTransform.SetParent(socketPosition, true);
 
-        // 기존 스크립트 2개 활성화
         if (script1 != null)
             script1.enabled = true;
 
         if (script2 != null)
             script2.enabled = true;
 
-        // 배터리가 꽂히면 배터리 UI 스크립트 활성화
         if (batteryUI != null)
         {
             batteryUI.enabled = true;
             batteryUI.UpdateDisplay(100f, 100f);
         }
 
-        Debug.Log("배터리 삽입 완료! 기존 스크립트 2개와 배터리 UI 활성화");
+        Debug.Log("배터리 삽입 완료!");
+    }
+
+    // 배터리가 소켓에서 분리되었을 때 다시 삽입할 수 있도록 처리
+    private void OnTriggerExit(Collider other)
+    {
+        if (!isInserted || insertedBattery == null)
+            return;
+
+        Transform otherRoot = other.transform;
+
+        while (otherRoot != null &&
+               otherRoot != insertedBattery)
+        {
+            otherRoot = otherRoot.parent;
+        }
+
+        if (otherRoot != insertedBattery)
+            return;
+
+        isInserted = false;
+        insertedBattery = null;
+
+        Debug.Log("배터리 분리 감지: 다시 삽입할 수 있습니다.");
     }
 }

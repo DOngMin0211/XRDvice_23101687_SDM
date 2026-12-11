@@ -1,4 +1,3 @@
-
 using System.Collections;
 using UnityEngine;
 
@@ -12,9 +11,17 @@ public class DoorCtrl : MonoBehaviour
     [Header("문 이동 설정")]
     public float moveSpeed = 4f;
 
-    [Header("활성화 코드")]
+    [Header("시스템 시작 설정")]
     public GeneratorRepair generator;
-    public HeatCtrlSystem HeatCtrlSystem;
+    public HeatCtrlSystem heatCtrlSystem;
+
+    [Header("문 열림 사운드")]
+    public AudioClip doorOpenSound;
+
+    [Range(0f, 1f)]
+    public float soundVolume = 1f;
+
+    private AudioSource audioSource;
 
     private bool isOpen = false;
     private bool isMoving = false;
@@ -30,6 +37,15 @@ public class DoorCtrl : MonoBehaviour
 
         if (rightDoor != null)
             closedRightPosition = rightDoor.localPosition;
+
+        // AudioSource 가져오기 또는 추가
+        audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
+
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 1f;
     }
 
     // 문 열기 버튼에서 호출
@@ -39,12 +55,6 @@ public class DoorCtrl : MonoBehaviour
             return;
 
         StartCoroutine(OpenDoorsCoroutine());
-
-        if (generator != null)
-            generator.StartGenerator();
-
-        if (HeatCtrlSystem != null)
-            HeatCtrlSystem.StartHeatSystem();
     }
 
     private IEnumerator OpenDoorsCoroutine()
@@ -66,6 +76,11 @@ public class DoorCtrl : MonoBehaviour
         float elapsed = 0f;
         float duration = 1f / Mathf.Max(moveSpeed, 0.01f);
 
+        // 문 열림 사운드
+        if (doorOpenSound != null)
+            audioSource.PlayOneShot(doorOpenSound, soundVolume);
+
+        // 양쪽 문 열기
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
@@ -94,6 +109,30 @@ public class DoorCtrl : MonoBehaviour
         isMoving = false;
 
         Debug.Log("양쪽 문이 열렸습니다.");
+
+        // 문이 완전히 열린 뒤 발전기 시작
+        if (generator != null)
+        {
+            generator.StartGenerator();
+            Debug.Log("발전기 시작 요청");
+        }
+        else
+        {
+            Debug.LogWarning(
+                "GeneratorRepair가 연결되지 않았습니다.", this);
+        }
+
+        // 문이 완전히 열린 뒤 열기 시스템 시작
+        if (heatCtrlSystem != null)
+        {
+            heatCtrlSystem.StartHeatSystem();
+            Debug.Log("열기 시스템 시작 요청");
+        }
+        else
+        {
+            Debug.LogWarning(
+                "HeatCtrlSystem이 연결되지 않았습니다.", this);
+        }
     }
 
     // 다른 스크립트에서 호출하면 문 닫기
@@ -118,6 +157,7 @@ public class DoorCtrl : MonoBehaviour
         float elapsed = 0f;
         float duration = 1f / Mathf.Max(moveSpeed, 0.01f);
 
+        // 양쪽 문 닫기
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
@@ -145,6 +185,7 @@ public class DoorCtrl : MonoBehaviour
         isOpen = false;
         isMoving = false;
 
+        // 문을 닫을 때 시스템을 다시 시작하지 않음
         Debug.Log("양쪽 문이 닫혔습니다.");
     }
 }

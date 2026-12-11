@@ -31,6 +31,14 @@ public class GeneratorRepair : MonoBehaviour
     public TextMeshPro powerTMP2;
     public TextMeshPro overTMP;
 
+    [Header("발전기 작동 사운드")]
+    public AudioClip generatorStartSound;
+
+    [Range(0f, 1f)]
+    public float soundVolume = 1f;
+
+    private AudioSource audioSource;
+
     private float decreaseTimer = 0f;
     private float maxPowerTimer = 0f;
 
@@ -40,20 +48,35 @@ public class GeneratorRepair : MonoBehaviour
     private bool isMaxPowerHolding = false;
 
     public bool IsGeneratorActive => isGeneratorActive;
-    public bool IsGameOver => isGameOver;
+
+    public bool IsGameOver()
+    {
+        return isGameOver;
+    }
 
     private void Start()
     {
         generatorPower = Mathf.Clamp(
-            generatorPower, minPower, maxPower);
+            generatorPower, minPower, maxPower
+        );
 
         if (overTMP != null)
+        {
             overTMP.text = "";
+            overTMP.gameObject.SetActive(false);
+        }
+
+        audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
+
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 1f;
 
         UpdatePowerUI();
     }
 
-    // 문 열기 버튼에서 호출
     public void StartGenerator()
     {
         if (isGeneratorActive || isStarting || isGameOver)
@@ -77,6 +100,29 @@ public class GeneratorRepair : MonoBehaviour
         isGeneratorActive = true;
         isStarting = false;
 
+        if (generatorStartSound != null)
+        {
+            if (audioSource == null)
+            {
+                audioSource = GetComponent<AudioSource>();
+
+                if (audioSource == null)
+                    audioSource = gameObject.AddComponent<AudioSource>();
+            }
+
+            audioSource.PlayOneShot(
+                generatorStartSound, soundVolume
+            );
+
+            Debug.Log("발전기 작동 사운드 재생");
+        }
+        else
+        {
+            Debug.LogWarning(
+                "발전기 작동 사운드가 지정되지 않았습니다."
+            );
+        }
+
         Debug.Log("발전기 작동 시작!");
     }
 
@@ -85,7 +131,6 @@ public class GeneratorRepair : MonoBehaviour
         if (!isGeneratorActive || isGameOver)
             return;
 
-        // 전력이 100%라면 5초 동안 유지
         if (isMaxPowerHolding)
         {
             maxPowerTimer += Time.deltaTime;
@@ -102,7 +147,6 @@ public class GeneratorRepair : MonoBehaviour
             return;
         }
 
-        // 전력 감소
         decreaseTimer += Time.deltaTime;
 
         if (decreaseTimer >= decreaseInterval)
@@ -110,20 +154,17 @@ public class GeneratorRepair : MonoBehaviour
             decreaseTimer -= decreaseInterval;
 
             generatorPower -= decreaseAmount;
-
             generatorPower = Mathf.Clamp(
-                generatorPower, minPower, maxPower);
+                generatorPower, minPower, maxPower
+            );
 
             UpdatePowerUI();
 
             if (generatorPower <= minPower)
-            {
                 ShowOver();
-            }
         }
     }
 
-    // 드릴 수리 코드에서 호출
     public void RepairGenerator(float amount)
     {
         if (!isGeneratorActive || isGameOver)
@@ -133,10 +174,9 @@ public class GeneratorRepair : MonoBehaviour
             return;
 
         generatorPower = Mathf.Clamp(
-            generatorPower + amount,
-            minPower, maxPower);
+            generatorPower + amount, minPower, maxPower
+        );
 
-        // 100%에 도달하면 5초 유지 시작
         if (generatorPower >= maxPower && !isMaxPowerHolding)
         {
             generatorPower = maxPower;
@@ -144,7 +184,7 @@ public class GeneratorRepair : MonoBehaviour
             maxPowerTimer = 0f;
             decreaseTimer = 0f;
 
-            Debug.Log("발전기 전력 100%! 5초 유지 시작");
+            Debug.Log("발전기 전력 100%! 최대 전력 유지 시작");
         }
 
         UpdatePowerUI();
@@ -159,8 +199,14 @@ public class GeneratorRepair : MonoBehaviour
         isGeneratorActive = false;
         isMaxPowerHolding = false;
 
+        // powerTMP1만 숨김. powerTMP2는 계속 표시.
+        if (powerTMP1 != null)
+            powerTMP1.gameObject.SetActive(false);
+
+        // OVER! 표시
         if (overTMP != null)
         {
+            overTMP.gameObject.SetActive(true);
             overTMP.text = "OVER!";
             overTMP.color = Color.red;
         }
@@ -170,8 +216,10 @@ public class GeneratorRepair : MonoBehaviour
 
     private void UpdatePowerUI()
     {
-        string powerText =
-            generatorPower.ToString("F0") + "%";
+        if (isGameOver)
+            return;
+
+        string powerText = generatorPower.ToString("F0") + "%";
 
         if (powerTMP1 != null)
             powerTMP1.text = powerText;

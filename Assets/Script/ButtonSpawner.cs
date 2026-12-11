@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -17,7 +16,15 @@ public class ButtonSpawner : MonoBehaviour
     [Header("문 닫기")]
     public DoorCtrl doorCtrl;
 
+    [Header("배터리 생성 사운드")]
+    public AudioClip batterySpawnSound;
+
+    [Range(0f, 1f)]
+    public float soundVolume = 1f;
+
     private XRBaseInteractable buttonInteractable;
+    private AudioSource audioSource;
+
     private float nextSpawnTime = 0f;
 
     private void Awake()
@@ -30,6 +37,17 @@ public class ButtonSpawner : MonoBehaviour
             enabled = false;
             return;
         }
+
+        // AudioSource 설정
+        audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 1f;
 
         buttonInteractable.selectEntered.AddListener(OnButtonPressed);
     }
@@ -46,7 +64,7 @@ public class ButtonSpawner : MonoBehaviour
             Debug.LogWarning("Door Ctrl이 연결되지 않았습니다.", this);
         }
 
-        // 재생성 대기시간 확인
+        // 생성 대기시간 확인
         if (Time.time < nextSpawnTime)
         {
             Debug.Log("배터리 생성 대기 중입니다.");
@@ -61,11 +79,18 @@ public class ButtonSpawner : MonoBehaviour
         }
 
         // 배터리 생성
-        Instantiate(
+        GameObject spawnedBattery = Instantiate(
             batteryPrefab,
             spawnPosition,
             Quaternion.identity
         );
+
+        // 배터리 생성 성공 시 사운드 재생
+        if (spawnedBattery != null && batterySpawnSound != null)
+        {
+            audioSource.PlayOneShot(batterySpawnSound, soundVolume);
+            Debug.Log("배터리 생성 사운드 재생");
+        }
 
         // 다음 생성 가능 시간 설정
         nextSpawnTime = Time.time + spawnCooldown;
